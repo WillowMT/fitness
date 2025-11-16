@@ -1,5 +1,5 @@
+import Link from "next/link";
 import { Bell, Dumbbell, LogOut, Settings, User, Waves, Zap } from "lucide-react";
-
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -25,6 +25,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
+  SidebarTrigger,
 } from "@/components/ui/sidebar";
 
 const highlights = [
@@ -114,27 +115,35 @@ export default function Home() {
             <SidebarGroupContent>
               <SidebarMenu>
                 <SidebarMenuItem>
-                  <SidebarMenuButton isActive tooltip="Dashboard">
-                    <Waves className="h-4 w-4" />
-                    <span>Dashboard</span>
+                  <SidebarMenuButton asChild isActive tooltip="Dashboard">
+                    <Link href="/">
+                      <Waves className="h-4 w-4" />
+                      <span>Dashboard</span>
+                    </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
-                  <SidebarMenuButton tooltip="Workouts">
-                    <Dumbbell className="h-4 w-4" />
-                    <span>Workouts</span>
+                  <SidebarMenuButton asChild tooltip="Workouts">
+                    <Link href="/workouts">
+                      <Dumbbell className="h-4 w-4" />
+                      <span>Workouts</span>
+                    </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
-                  <SidebarMenuButton tooltip="Profile">
-                    <User className="h-4 w-4" />
-                    <span>Profile</span>
+                  <SidebarMenuButton asChild tooltip="Profile">
+                    <Link href="/profile">
+                      <User className="h-4 w-4" />
+                      <span>Profile</span>
+                    </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
-                  <SidebarMenuButton tooltip="Settings">
-                    <Settings className="h-4 w-4" />
-                    <span>Settings</span>
+                  <SidebarMenuButton asChild tooltip="Settings">
+                    <Link href="/settings">
+                      <Settings className="h-4 w-4" />
+                      <span>Settings</span>
+                    </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               </SidebarMenu>
@@ -150,7 +159,7 @@ export default function Home() {
       </AppSidebar>
 
       <SidebarInset className="min-h-screen">
-        <main className="mx-auto flex h-full max-w-6xl flex-1 flex-col gap-4 px-4 py-4 lg:px-6 lg:py-6">
+        <main className="mx-auto flex h-full w-full flex-1 flex-col gap-4 px-4 py-4 lg:px-6 lg:py-6">
           <Header />
           <Highlights />
         </main>
@@ -162,11 +171,16 @@ export default function Home() {
 function Header() {
   return (
     <header className="flex items-center justify-between gap-4">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight text-slate-900 lg:text-2xl">
-          Today&apos;s Highlights
-        </h1>
-        <p className="text-xs text-slate-400 lg:text-sm">All your activity in one place</p>
+      <div className="flex items-center gap-3">
+        <SidebarTrigger className="md:hidden" />
+        <div>
+          <h1 className="text-xl font-semibold tracking-tight text-slate-900 lg:text-2xl">
+            Today&apos;s Highlights
+          </h1>
+          <p className="text-xs text-slate-400 lg:text-sm">
+            All your activity in one place
+          </p>
+        </div>
       </div>
       <div className="flex items-center gap-4">
         <Button
