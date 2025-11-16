@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Dumbbell, LogOut, Settings, User, Waves } from "lucide-react";
+import { Dumbbell, LogOut, Settings, User, Waves, Plus } from "lucide-react";
 import {
   SidebarContent,
   SidebarFooter,
@@ -19,6 +19,7 @@ import { LogoutButton } from "@/components/logout-button";
 const navItems = [
   { href: "/", label: "Dashboard", icon: Waves },
   { href: "/workouts", label: "Workouts", icon: Dumbbell },
+  { href: "/data-entry", label: "Log Data", icon: Plus },
   { href: "/profile", label: "Profile", icon: User },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
