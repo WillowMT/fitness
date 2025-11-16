@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { Bell, Dumbbell, LogOut, Settings, User, Waves, Zap } from "lucide-react";
+import { Bell, Waves, Zap } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -12,24 +11,10 @@ import {
 } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
-import {
-  Sidebar as AppSidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarHeader,
-  SidebarInset,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarProvider,
-  SidebarTrigger,
-} from "@/components/ui/sidebar";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 import { AuthWrapper } from "@/components/auth-wrapper";
+import { DashboardLayout } from "@/components/dashboard-layout";
 import { getCurrentUser } from "@/lib/auth";
-import { LogoutButton } from "@/components/logout-button";
 
 const highlights = [
   { label: "Steps", value: "6485", unit: "Steps", icon: Waves },
@@ -99,7 +84,9 @@ function DropletIcon() {
 export default async function Home() {
   return (
     <AuthWrapper>
-      <DashboardContent />
+      <DashboardLayout>
+        <DashboardContent />
+      </DashboardLayout>
     </AuthWrapper>
   );
 }
@@ -109,73 +96,10 @@ async function DashboardContent() {
   const displayName = user?.name || user?.username || "User";
 
   return (
-    <SidebarProvider>
-      <AppSidebar collapsible="icon" variant="inset">
-        <SidebarHeader>
-          <div className="flex items-center gap-2 px-1">
-            <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
-              <Dumbbell className="h-4 w-4" />
-            </div>
-            <span className="text-base font-semibold tracking-tight">
-              nobu
-            </span>
-          </div>
-        </SidebarHeader>
-        <SidebarContent>
-          <SidebarGroup>
-            <SidebarGroupLabel className="text-[11px] uppercase tracking-wide">
-              Menu
-            </SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton asChild isActive tooltip="Dashboard">
-                    <Link href="/">
-                      <Waves className="h-4 w-4" />
-                      <span>Dashboard</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton asChild tooltip="Workouts">
-                    <Link href="/workouts">
-                      <Dumbbell className="h-4 w-4" />
-                      <span>Workouts</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton asChild tooltip="Profile">
-                    <Link href="/profile">
-                      <User className="h-4 w-4" />
-                      <span>Profile</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton asChild tooltip="Settings">
-                    <Link href="/settings">
-                      <Settings className="h-4 w-4" />
-                      <span>Settings</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        </SidebarContent>
-        <SidebarFooter>
-          <LogoutButton />
-        </SidebarFooter>
-      </AppSidebar>
-
-      <SidebarInset className="min-h-screen">
-        <main className="mx-auto flex h-full w-full flex-1 flex-col gap-4 px-4 py-4 lg:px-6 lg:py-6">
-          <Header displayName={displayName} />
-          <Highlights />
-        </main>
-      </SidebarInset>
-    </SidebarProvider>
+    <>
+      <Header displayName={displayName} />
+      <Highlights />
+    </>
   );
 }
 
