@@ -3,16 +3,21 @@ import { createClient } from 'redis';
 const redisUrl = process.env.REDIS_URL || 'redis://localhost:6379';
 
 export const redisClient = createClient({
-  url: redisUrl,
+    url: redisUrl,
 });
 
 redisClient.on('error', (err) => {
-  console.error('Redis Client Error', err);
+    console.error('Redis Client Error', err);
 });
 
-(async () => {
-  if (!redisClient.isOpen) {
-    await redisClient.connect();
-  }
-})();
+async function ensureConnection() {
+    if (!redisClient.isOpen) {
+        await redisClient.connect();
+    }
+}
+
+export async function getRedisClient() {
+    await ensureConnection();
+    return redisClient;
+}
 

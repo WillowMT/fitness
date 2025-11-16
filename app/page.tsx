@@ -27,6 +27,9 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
+import { AuthWrapper } from "@/components/auth-wrapper";
+import { getCurrentUser } from "@/lib/auth";
+import { LogoutButton } from "@/components/logout-button";
 
 const highlights = [
   { label: "Steps", value: "6485", unit: "Steps", icon: Waves },
@@ -93,7 +96,18 @@ function DropletIcon() {
   );
 }
 
-export default function Home() {
+export default async function Home() {
+  return (
+    <AuthWrapper>
+      <DashboardContent />
+    </AuthWrapper>
+  );
+}
+
+async function DashboardContent() {
+  const user = await getCurrentUser();
+  const displayName = user?.name || user?.username || "User";
+
   return (
     <SidebarProvider>
       <AppSidebar collapsible="icon" variant="inset">
@@ -151,16 +165,13 @@ export default function Home() {
           </SidebarGroup>
         </SidebarContent>
         <SidebarFooter>
-          <button className="flex items-center gap-2 rounded-md px-2 py-1 text-xs font-medium text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
-            <LogOut className="h-4 w-4" />
-            <span>Log Out</span>
-          </button>
+          <LogoutButton />
         </SidebarFooter>
       </AppSidebar>
 
       <SidebarInset className="min-h-screen">
         <main className="mx-auto flex h-full w-full flex-1 flex-col gap-4 px-4 py-4 lg:px-6 lg:py-6">
-          <Header />
+          <Header displayName={displayName} />
           <Highlights />
         </main>
       </SidebarInset>
@@ -168,7 +179,14 @@ export default function Home() {
   );
 }
 
-function Header() {
+function Header({ displayName }: { displayName: string }) {
+  const initials = displayName
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
+
   return (
     <header className="flex items-center justify-between gap-4">
       <div className="flex items-center gap-3">
@@ -192,14 +210,12 @@ function Header() {
         </Button>
         <div className="hidden items-center gap-3 sm:flex">
           <div className="text-right">
-            <div className="text-sm font-semibold">
-              Eleanor Watson
-            </div>
+            <div className="text-sm font-semibold">{displayName}</div>
             <div className="text-xs text-slate-400">Premium Member</div>
           </div>
           <Avatar className="h-9 w-9">
             <AvatarFallback className="text-xs font-semibold">
-              EW
+              {initials}
             </AvatarFallback>
           </Avatar>
         </div>
