@@ -36,7 +36,9 @@ export function DataEntryContent() {
   const loadTodayData = async () => {
     try {
       const today = new Date().toISOString().split("T")[0];
-      const response = await fetch(`/api/metrics?date=${today}`);
+      const response = await fetch(`/api/metrics?date=${today}`, {
+        cache: "no-store",
+      });
       const data = await response.json();
       if (data.metrics) {
         setFormData({

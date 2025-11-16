@@ -7,6 +7,8 @@ import { DashboardLayout } from "@/components/dashboard-layout";
 import { getCurrentUser } from "@/lib/auth";
 import { HighlightsContent } from "@/components/highlights-content";
 
+export const revalidate = 60; // Revalidate every 60 seconds, but also on-demand via revalidatePath
+
 export default async function Home() {
   return (
     <AuthWrapper>

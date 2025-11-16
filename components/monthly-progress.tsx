@@ -60,8 +60,12 @@ export function MonthlyProgress() {
   const calculateMonthlyProgress = async () => {
     try {
       const [workoutsResponse, metricsResponse] = await Promise.all([
-        fetch("/api/workouts"),
-        fetch("/api/metrics?recent=30"),
+        fetch("/api/workouts", {
+          cache: "no-store",
+        }),
+        fetch("/api/metrics?recent=30", {
+          cache: "no-store",
+        }),
       ]);
 
       const workoutsData = await workoutsResponse.json();

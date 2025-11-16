@@ -29,7 +29,9 @@ export function UpcomingTasks() {
 
   const loadRecentWorkouts = async () => {
     try {
-      const response = await fetch("/api/workouts");
+      const response = await fetch("/api/workouts", {
+        cache: "no-store",
+      });
       const data = await response.json();
       const workouts = data.workouts || [];
 

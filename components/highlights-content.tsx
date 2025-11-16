@@ -64,7 +64,9 @@ export function HighlightsContent() {
 
   const loadTodayMetrics = async () => {
     try {
-      const response = await fetch("/api/metrics");
+      const response = await fetch("/api/metrics", {
+        cache: "no-store",
+      });
       const data = await response.json();
       setMetrics(data.metrics || null);
     } catch (error) {

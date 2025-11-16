@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import {
   saveDailyMetrics,
   getTodayMetrics,
@@ -12,19 +13,23 @@ export async function GET(request: NextRequest) {
     const date = searchParams.get("date");
     const recent = searchParams.get("recent");
 
+    let metrics;
     if (recent) {
       const days = parseInt(recent) || 7;
-      const metrics = await getRecentMetrics(days);
-      return NextResponse.json({ metrics }, { status: 200 });
+      metrics = await getRecentMetrics(days);
+    } else if (date) {
+      metrics = await getDailyMetrics(date);
+    } else {
+      metrics = await getTodayMetrics();
     }
 
-    if (date) {
-      const metrics = await getDailyMetrics(date);
-      return NextResponse.json({ metrics }, { status: 200 });
-    }
-
-    const metrics = await getTodayMetrics();
-    return NextResponse.json({ metrics }, { status: 200 });
+    const response = NextResponse.json({ metrics }, { status: 200 });
+    // Set cache headers with tags
+    response.headers.set(
+      "Cache-Control",
+      "public, s-maxage=60, stale-while-revalidate=300"
+    );
+    return response;
   } catch (error) {
     console.error("Get metrics error:", error);
     return NextResponse.json(
@@ -38,6 +43,11 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const metrics = await saveDailyMetrics(body);
+
+    // Revalidate cache
+    revalidatePath("/");
+    revalidatePath("/data-entry");
+
     return NextResponse.json({ metrics }, { status: 201 });
   } catch (error) {
     console.error("Save metrics error:", error);

@@ -58,7 +58,9 @@ export function WorkoutsContent() {
 
   const loadWorkouts = async () => {
     try {
-      const response = await fetch("/api/workouts");
+      const response = await fetch("/api/workouts", {
+        cache: "no-store",
+      });
       const data = await response.json();
       const sorted = (data.workouts || []).sort(
         (a: Workout, b: Workout) =>
