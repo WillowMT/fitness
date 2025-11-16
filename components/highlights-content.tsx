@@ -163,9 +163,13 @@ export function HighlightsContent() {
         </CardContent>
       </Card>
 
-      <div className="space-y-4 lg:space-y-6">
-        <MonthlyProgress />
-        <UpcomingTasks />
+      <div className="flex flex-col gap-4 lg:gap-6">
+        <div className="flex-shrink-0">
+          <MonthlyProgress />
+        </div>
+        <div className="flex-shrink-0 min-h-0">
+          <UpcomingTasks />
+        </div>
       </div>
     </div>
   );

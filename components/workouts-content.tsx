@@ -37,10 +37,12 @@ interface Workout {
 
 export function WorkoutsContent() {
   const router = useRouter();
+  const [allWorkouts, setAllWorkouts] = useState<Workout[]>([]);
   const [workouts, setWorkouts] = useState<Workout[]>([]);
   const [loading, setLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingWorkout, setEditingWorkout] = useState<Workout | null>(null);
+  const [displayLimit, setDisplayLimit] = useState(12);
   const [formData, setFormData] = useState({
     name: "",
     type: "",
@@ -58,7 +60,12 @@ export function WorkoutsContent() {
     try {
       const response = await fetch("/api/workouts");
       const data = await response.json();
-      setWorkouts(data.workouts || []);
+      const sorted = (data.workouts || []).sort(
+        (a: Workout, b: Workout) =>
+          new Date(b.date).getTime() - new Date(a.date).getTime()
+      );
+      setAllWorkouts(sorted);
+      setWorkouts(sorted.slice(0, displayLimit));
     } catch (error) {
       console.error("Error loading workouts:", error);
     } finally {
@@ -95,7 +102,7 @@ export function WorkoutsContent() {
       setIsDialogOpen(false);
       setEditingWorkout(null);
       resetForm();
-      loadWorkouts();
+      await loadWorkouts();
       router.refresh();
     } catch (error) {
       console.error("Error saving workout:", error);
@@ -107,7 +114,7 @@ export function WorkoutsContent() {
 
     try {
       await fetch(`/api/workouts/${id}`, { method: "DELETE" });
-      loadWorkouts();
+      await loadWorkouts();
       router.refresh();
     } catch (error) {
       console.error("Error deleting workout:", error);
@@ -306,8 +313,36 @@ export function WorkoutsContent() {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {workouts.map((workout) => (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <p className="text-sm text-muted-foreground">
+              {allWorkouts.length} workout{allWorkouts.length !== 1 ? "s" : ""} total
+              {allWorkouts.length > displayLimit && ` (showing ${displayLimit})`}
+            </p>
+            <div className="flex gap-2">
+              <select
+                className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+                onChange={(e) => {
+                  const sorted = [...allWorkouts];
+                  if (e.target.value === "date-desc") {
+                    sorted.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+                  } else if (e.target.value === "date-asc") {
+                    sorted.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+                  } else if (e.target.value === "type") {
+                    sorted.sort((a, b) => a.type.localeCompare(b.type));
+                  }
+                  setAllWorkouts(sorted);
+                  setWorkouts(sorted.slice(0, displayLimit));
+                }}
+              >
+                <option value="date-desc">Newest First</option>
+                <option value="date-asc">Oldest First</option>
+                <option value="type">By Type</option>
+              </select>
+            </div>
+          </div>
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {workouts.map((workout) => (
             <Card key={workout.id}>
               <CardHeader>
                 <div className="flex items-start justify-between">
@@ -359,6 +394,17 @@ export function WorkoutsContent() {
               </CardContent>
             </Card>
           ))}
+        </div>
+        {allWorkouts.length > displayLimit && (
+          <div className="flex justify-center pt-4">
+            <Button
+              variant="outline"
+              onClick={() => setDisplayLimit(displayLimit + 12)}
+            >
+              Load More ({allWorkouts.length - displayLimit} remaining)
+            </Button>
+          </div>
+        )}
         </div>
       )}
     </div>
